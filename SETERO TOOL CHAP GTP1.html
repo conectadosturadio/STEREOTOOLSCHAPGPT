@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Procesador Balada Pro</title>
+</head>
+<body style="background:#111;color:white;text-align:center;font-family:sans-serif;">
+
+<h2>Reproductor Procesado - Balada Pro</h2>
+
+<audio id="player" controls crossorigin="anonymous">
+  <source src="TU_CANCION.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const audio = document.getElementById("player");
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+audio.addEventListener("play", () => {
+  ctx.resume();
+});
+
+const source = ctx.createMediaElementSource(audio);
+
+//// ===== FILTRO LIMPIEZA GRAVES =====
+const highpass = ctx.createBiquadFilter();
+highpass.type = "highpass";
+highpass.frequency.value = 40;
+
+//// ===== EQ GRAVES =====
+const lowShelf = ctx.createBiquadFilter();
+lowShelf.type = "lowshelf";
+lowShelf.frequency.value = 90;
+lowShelf.gain.value = 2;
+
+//// ===== EQ PRESENCIA VOCAL =====
+const presence = ctx.createBiquadFilter();
+presence.type = "peaking";
+presence.frequency.value = 3000;
+presence.Q.value = 1;
+presence.gain.value = 1.5;
+
+//// ===== EQ BRILLO =====
+const highShelf = ctx.createBiquadFilter();
+highShelf.type = "highshelf";
+highShelf.frequency.value = 10000;
+highShelf.gain.value = 2;
+
+//// ===== COMPRESOR SUAVE =====
+const compressor = ctx.createDynamicsCompressor();
+compressor.threshold.value = -18;
+compressor.ratio.value = 2.5;
+compressor.attack.value = 0.025;
+compressor.release.value = 0.18;
+compressor.knee.value = 10;
+
+//// ===== LIMITADOR FINAL =====
+const limiter = ctx.createDynamicsCompressor();
+limiter.threshold.value = -3;
+limiter.ratio.value = 20;
+limiter.attack.value = 0.003;
+limiter.release.value = 0.1;
+
+//// ===== GANANCIA FINAL =====
+const makeupGain = ctx.createGain();
+makeupGain.gain.value = 1.1;
+
+//// ===== CADENA DE AUDIO =====
+source
+  .connect(highpass)
+  .connect(lowShelf)
+  .connect(presence)
+  .connect(highShelf)
+  .connect(compressor)
+  .connect(limiter)
+  .connect(makeupGain)
+  .connect(ctx.destination);
+
+</script>
+
+</body>
+</html>
